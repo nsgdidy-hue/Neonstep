@@ -173,6 +173,8 @@
             <a href="./privacy.html" class="mt-5 text-xs text-slate-400 underline pointer-events-auto">Privacy Policy</a>
         </div>
     </div>
+    <script id="aclib" type="text/javascript"
+src="//acscdn.com/script/aclib.js"></script>
 
     <script>
         // --- DOM Elements ---
@@ -244,6 +246,26 @@
             soundOnIcon.classList.toggle('hidden', !soundEnabled);
             soundOffIcon.classList.toggle('hidden', soundEnabled);
         });
+        // Adsterra: show an interstitial after every 5 game overs
+let gameOverCount = Number(localStorage.getItem('neonGameOverCount') || 0);
+
+function handleGameOverAd() {
+    gameOverCount++;
+
+    if (gameOverCount >= 5) {
+        if (window.aclib && typeof window.aclib.runInterstitial === 'function') {
+            window.aclib.runInterstitial({
+                zoneId: '12564266'
+            });
+
+            gameOverCount = 0;
+        } else {
+            gameOverCount = 4;
+        }
+    }
+
+    localStorage.setItem('neonGameOverCount', String(gameOverCount));
+}
 
         // --- Game State & Configuration ---
         let gameState = 'START'; // 'START', 'PLAYING', 'GAMEOVER'
@@ -574,7 +596,8 @@
         }
 
         function endGame() {
-            gameState = 'GAMEOVER';
+    gameState = 'GAMEOVER';
+    handleGameOverAd();
             isFeverMode = false;
             feverCharge = 0;
             updateFeverUI();
